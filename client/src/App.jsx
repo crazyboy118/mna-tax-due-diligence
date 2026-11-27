@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Deals from './pages/Deals';
 import DealDetail from './pages/DealDetail';
+import OnboardingRequests from './pages/OnboardingRequests';
 
 function Protected({ children }) {
   const { user } = useAuth();
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="deals" element={<Deals />} />
         <Route path="deals/:id" element={<DealDetail />} />
+        <Route path="onboarding" element={<OnboardingRequests />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
