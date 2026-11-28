@@ -38,6 +38,8 @@ exports.listUsers = async (req, res, next) => {
 
 exports.updateRole = async (req, res, next) => {
   try {
+     if (req.params.id === req.user._id.toString())
+    return res.status(400).json({ message: 'You cannot change your own role' });
     const user = await User.findByIdAndUpdate(
       req.params.id, { role: req.body.role }, { new: true, runValidators: true }
     );
