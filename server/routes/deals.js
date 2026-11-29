@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const deal = require('../controllers/dealController');
 const docs = require('../controllers/documentController');
+const report = require('../controllers/reportController');
 const child = require('../controllers/dealChildController');
 const upload = require('../middleware/upload');
 const { protect, authorize, dealAccess } = require('../middleware/auth');
@@ -22,7 +23,7 @@ router.route('/:id')
   .get(dealAccess, deal.getDeal)
   .put(authorize('admin', 'lead_analyst'), dealAccess, deal.updateDeal)
   .delete(authorize('admin'), dealAccess, deal.deleteDeal);
-
+   router.get('/:dealId/report', dealAccess, report.dealReport);
 // Documents
 router.route('/:dealId/documents')
   .get(dealAccess, docs.list)

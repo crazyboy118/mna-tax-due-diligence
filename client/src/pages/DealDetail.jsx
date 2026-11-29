@@ -24,6 +24,15 @@ export default function DealDetail() {
     try { await api.put(`/deals/${id}`, { status }); setDeal({ ...deal, status }); }
     catch (e) { setErr(errMsg(e)); }
   };
+  const downloadReport = async () => {
+  try {
+    const r = await api.get(`/deals/${id}/report`, { responseType: 'blob' });
+    const url = URL.createObjectURL(r.data);
+    const a = document.createElement('a');
+    a.href = url; a.download = `due-diligence-${deal.name}.pdf`; a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) { setErr('Could not generate the report'); }
+  };
   const remove = async () => {
     if (!window.confirm('Delete this deal with all its documents, checklist and liabilities?')) return;
     try { await api.delete(`/deals/${id}`); nav('/deals'); } catch (e) { setErr(errMsg(e)); }
@@ -44,6 +53,7 @@ export default function DealDetail() {
             ? <select value={deal.status} onChange={(e) => changeStatus(e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
             : <Badge value={deal.status} />}
           {user.role === 'admin' && <button className="btn danger" onClick={remove}>Delete deal</button>}
+          <button className="btn" onClick={downloadReport}>Download report</button>
         </div>
       </div>
       <ErrorText msg={err} />
