@@ -73,6 +73,7 @@ export default function DealDetail() {
       {tab === 'documents' && <DocumentsTab dealId={id} canEdit={canEdit} />}
       {tab === 'checklist' && <ChecklistTab dealId={id} canEdit={canEdit} />}
       {tab === 'liabilities' && <LiabilitiesTab dealId={id} canEdit={canEdit} />}
+      {tab === 'activity' && <ActivityTable url={`/audit/deal/${id}`} />}
     </>
   );
 }

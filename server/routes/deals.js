@@ -7,6 +7,7 @@ const upload = require('../middleware/upload');
 const { protect, authorize, dealAccess } = require('../middleware/auth');
 const ChecklistItem = require('../models/ChecklistItem');
 const Liability = require('../models/Liability');
+const audit = require('../middleware/audit');
 
 const checklist = child(ChecklistItem, ['title', 'category', 'status', 'remarks', 'assignedTo']);
 const liabilities = child(Liability, [
@@ -14,6 +15,7 @@ const liabilities = child(Liability, [
 ]);
 
 router.use(protect);
+router.use(audit);
 
 // Deals
 router.route('/')
