@@ -12,6 +12,7 @@ const documentSchema = new mongoose.Schema(
     taxYear: { type: String, trim: true }, // e.g. "FY 2022-23"
     originalName: String,
     fileName: String,
+    fileId: mongoose.Schema.Types.ObjectId,
     mimeType: String,
     size: Number,
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

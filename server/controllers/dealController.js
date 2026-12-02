@@ -3,7 +3,7 @@ const Document = require('../models/Document');
 const ChecklistItem = require('../models/ChecklistItem');
 const Liability = require('../models/Liability');
 const defaultChecklist = require('../utils/defaultChecklist');
-
+const { removeFile } = require('../utils/gridfs');
 exports.createDeal = async (req, res, next) => {
   try {
     const { name, targetCompany, buyerCompany, dealValue, currency, deadline, description, team } = req.body;
@@ -52,6 +52,8 @@ exports.updateDeal = async (req, res, next) => {
 
 exports.deleteDeal = async (req, res, next) => {
   try {
+    const docs = await Document.find({ deal: req.deal._id }).select('fileId');
+    await Promise.all(docs.map((d) => (d.fileId ? removeFile(d.fileId) : null)));
     await Promise.all([
       Document.deleteMany({ deal: req.deal._id }),
       ChecklistItem.deleteMany({ deal: req.deal._id }),
