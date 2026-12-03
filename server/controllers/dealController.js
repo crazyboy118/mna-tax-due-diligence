@@ -4,6 +4,8 @@ const ChecklistItem = require('../models/ChecklistItem');
 const Liability = require('../models/Liability');
 const defaultChecklist = require('../utils/defaultChecklist');
 const { removeFile } = require('../utils/gridfs');
+const { notify } = require('../utils/notify');
+
 exports.createDeal = async (req, res, next) => {
   try {
     const { name, targetCompany, buyerCompany, dealValue, currency, deadline, description, team } = req.body;
@@ -12,6 +14,9 @@ exports.createDeal = async (req, res, next) => {
       team: team || [], createdBy: req.user._id,
     });
     await ChecklistItem.insertMany(defaultChecklist.map((i) => ({ ...i, deal: deal._id })));
+    await notify((team || []).filter((id) => String(id) !== String(req.user._id)), {
+      type: 'assignment', message: `${req.user.name} added you to the deal "${deal.name}"`, link: `/deals/${deal._id}`,
+    });
     res.status(201).json(deal);
   } catch (err) { next(err); }
 };
@@ -42,10 +47,15 @@ exports.getDeal = async (req, res, next) => {
 
 exports.updateDeal = async (req, res, next) => {
   try {
+    const before = req.deal.team.map(String);
     const fields = ['name', 'targetCompany', 'buyerCompany', 'dealValue', 'currency',
       'status', 'deadline', 'description', 'team'];
     fields.forEach((f) => { if (req.body[f] !== undefined) req.deal[f] = req.body[f]; });
     await req.deal.save();
+    const added = req.deal.team.map(String).filter((id) => !before.includes(id) && id !== String(req.user._id));
+    await notify(added, {
+      type: 'assignment', message: `${req.user.name} added you to the deal "${req.deal.name}"`, link: `/deals/${req.deal._id}`,
+    });
     res.json(req.deal);
   } catch (err) { next(err); }
 };

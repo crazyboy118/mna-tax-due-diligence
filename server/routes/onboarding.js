@@ -1,6 +1,8 @@
 const router = require('express').Router();
 const OnboardingRequest = require('../models/OnboardingRequest');
 const { protect, authorize } = require('../middleware/auth');
+const User = require('../models/User');
+const { notify } = require('../utils/notify');
 
 // Public: a prospective customer submits the onboarding form
 router.post('/', async (req, res, next) => {
@@ -14,6 +16,8 @@ router.post('/', async (req, res, next) => {
       company, contactName, email, phone, role, dealVolume, message,
       taxAreas: Array.isArray(taxAreas) ? taxAreas.slice(0, 6) : [],
     });
+    const admins = await User.find({ role: 'admin' }).select('_id');
+    await notify(admins.map((a) => a._id), { type: 'onboarding', message: `New onboarding request from ${company}`, link: '/onboarding' });
     res.status(201).json({ ok: true });
   } catch (err) { next(err); }
 });

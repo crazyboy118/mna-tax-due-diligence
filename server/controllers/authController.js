@@ -5,7 +5,7 @@ const sign = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
 const payload = (u) => ({ _id: u._id, name: u.name, email: u.email, role: u.role, token: sign(u._id) });
-
+const { notify } = require('../utils/notify'); 
 exports.register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
@@ -44,6 +44,7 @@ exports.updateRole = async (req, res, next) => {
       req.params.id, { role: req.body.role }, { new: true, runValidators: true }
     );
     if (!user) return res.status(404).json({ message: 'User not found' });
+    await notify([user._id], { type: 'role', message: `Your role is now ${user.role.replace('_', ' ')}. Sign out and sign in again to see the change.`, link: '/dashboard' });
     res.json(user);
   } catch (err) { next(err); }
 };
