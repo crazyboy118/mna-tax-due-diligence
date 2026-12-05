@@ -6,6 +6,8 @@ const getBucket = () => {
   return bucket;
 };
 
+const openDownload = (id) => getBucket().openDownloadStream(new mongoose.Types.ObjectId(id));
+
 exports.saveFile = (file) =>
   new Promise((resolve, reject) => {
     const up = getBucket().openUploadStream(file.originalname, { contentType: file.mimetype });
@@ -14,7 +16,16 @@ exports.saveFile = (file) =>
     up.end(file.buffer);
   });
 
-exports.openDownload = (id) => getBucket().openDownloadStream(new mongoose.Types.ObjectId(id));
+exports.openDownload = openDownload;
+
+exports.readFile = (id) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    openDownload(id)
+      .on('data', (c) => chunks.push(c))
+      .on('error', reject)
+      .on('end', () => resolve(Buffer.concat(chunks)));
+  });
 
 exports.removeFile = async (id) => {
   try { await getBucket().delete(new mongoose.Types.ObjectId(id)); } catch { /* already gone */ }

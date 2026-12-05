@@ -13,6 +13,7 @@ const documentSchema = new mongoose.Schema(
     originalName: String,
     fileName: String,
     fileId: mongoose.Schema.Types.ObjectId,
+    analysis: mongoose.Schema.Types.Mixed,
     mimeType: String,
     size: Number,
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

@@ -8,6 +8,7 @@ const { protect, authorize, dealAccess } = require('../middleware/auth');
 const ChecklistItem = require('../models/ChecklistItem');
 const Liability = require('../models/Liability');
 const audit = require('../middleware/audit');
+const analysis = require('../controllers/analysisController');
 
 const checklist = child(ChecklistItem, ['title', 'category', 'status', 'remarks', 'assignedTo']);
 const liabilities = child(Liability, [
@@ -26,12 +27,14 @@ router.route('/:id')
   .put(authorize('admin', 'lead_analyst'), dealAccess, deal.updateDeal)
   .delete(authorize('admin'), dealAccess, deal.deleteDeal);
    router.get('/:dealId/report', dealAccess, report.dealReport);
+   
 // Documents
 router.route('/:dealId/documents')
   .get(dealAccess, docs.list)
   .post(dealAccess, authorize('admin', 'lead_analyst'), upload.single('file'), docs.upload);
 router.get('/:dealId/documents/:docId/download', dealAccess, docs.download);
 router.delete('/:dealId/documents/:docId', dealAccess, authorize('admin', 'lead_analyst'), docs.remove);
+router.post('/:dealId/documents/:docId/analyze', dealAccess, authorize('admin', 'lead_analyst'), analysis.analyzeDocument);
 
 // Checklist
 router.route('/:dealId/checklist').get(dealAccess, checklist.list).post(dealAccess, checklist.create);

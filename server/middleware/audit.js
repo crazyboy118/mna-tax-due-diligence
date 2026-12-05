@@ -15,12 +15,12 @@ module.exports = async (req, res, next) => {
   if (!['POST', 'PUT', 'DELETE'].includes(req.method)) return next();
   const seg = req.originalUrl.split('?')[0].split('/').filter(Boolean); // api, deals, :id, kind, :itemId
   const kind = KIND[seg[3]];
-
+  if (seg[5] === 'analyze') return next();
   // For deletes, remember the name before the item is gone
   let deletedName = null;
   try {
     if (req.method === 'DELETE' && kind && seg[4]) {
-      const item = await kind.model.findById(seg[4]).select(kind.field);
+      const item = await kind.model.findById(seg[4]).select(kind.field); 
       deletedName = item ? item[kind.field] : null;
     }
   } catch { /* ignore */ }
