@@ -39,13 +39,32 @@ const LABELS = [
 const labelled = (label) =>
   new RegExp(`(?:${label})[^\\d₹]{0,40}(?:Rs\\.?|INR|₹)\\s*([\\d,]+(?:\\.\\d{1,2})?)`, 'i');
 const toNumber = (s) => Number(String(s).replace(/,/g, ''));
-
+const pdfText = async (buffer) => {
+  try {
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const doc = await pdfjs.getDocument({
+      data: new Uint8Array(buffer), useSystemFonts: true, isEvalSupported: false, verbosity: 0,
+    }).promise;
+    let out = '';
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const content = await page.getTextContent();
+      out += content.items.map((it) => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n';
+    }
+    return out;
+  } catch (first) {
+    try {
+      const pdf = require('pdf-parse/lib/pdf-parse.js');
+      return (await pdf(buffer)).text || '';
+    } catch {
+      throw new Error('This PDF could not be read. Try re-saving it (Print, Save as PDF) and upload it again.');
+    }
+  }
+};
 exports.extractText = async (buffer, name, mime) => {
   const ext = path.extname(name || '').toLowerCase();
   if (ext === '.pdf' || mime === 'application/pdf') {
-    const pdf = require('pdf-parse/lib/pdf-parse.js');
-    const data = await pdf(buffer);
-    return { text: data.text || '', method: 'pdf-text' };
+    return { text: await pdfText(buffer), method: 'pdf-text' };
   }
   if (['.png', '.jpg', '.jpeg'].includes(ext)) {
     if (buffer.length > 5 * 1024 * 1024) throw new Error('Image is larger than 5 MB. Please upload a smaller scan for OCR.');
