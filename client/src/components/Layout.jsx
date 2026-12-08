@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { ROLE_LABEL } from './ui';
 import NotificationBell from './NotificationBell';
@@ -9,7 +9,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brand">Tax Diligence<small>M&amp;A deal room</small></div>
+       <Link to="/" className="brand" title="Go to home page">Tax Diligence<small>M&amp;A deal room</small></Link>
         <nav>
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/deals">Deals</NavLink>

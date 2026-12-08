@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../api';
 import { ErrorText } from '../components/ui';
@@ -26,7 +26,7 @@ export default function Login() {
   return (
     <div className="auth">
       <form className="auth-card" onSubmit={submit}>
-        <h1>Tax Diligence</h1>
+      <h1><Link to="/" style={{ color: 'inherit' }}>Tax Diligence</Link></h1>
         <p className="muted">Review a target company's tax history before the deal closes.</p>
         {mode === 'register' && (
           <label>Full name<input value={f.name} onChange={set('name')} required /></label>
