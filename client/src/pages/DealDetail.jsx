@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
-import { Badge, ErrorText, fmtMoney, fmtDate } from '../components/ui';
+import { Badge, Modal, ErrorText, fmtMoney, fmtDate } from '../components/ui';
 import DocumentsTab from '../components/DocumentsTab';
 import ChecklistTab from '../components/ChecklistTab';
 import LiabilitiesTab from '../components/LiabilitiesTab';
@@ -18,6 +18,14 @@ export default function DealDetail() {
   const [tab, setTab] = useState('documents');
   const [err, setErr] = useState('');
 
+  // Edit team
+  const [teamOpen, setTeamOpen] = useState(false);
+  const [users, setUsers] = useState([]);
+  const [sel, setSel] = useState([]);
+  const [teamErr, setTeamErr] = useState('');
+  const [saving, setSaving] = useState(false);
+  const myId = user._id || user.id;
+
   useEffect(() => { api.get(`/deals/${id}`).then((r) => setDeal(r.data)).catch((e) => setErr(errMsg(e))); }, [id]);
 
   const changeStatus = async (status) => {
@@ -25,17 +33,39 @@ export default function DealDetail() {
     catch (e) { setErr(errMsg(e)); }
   };
   const downloadReport = async () => {
-  try {
-    const r = await api.get(`/deals/${id}/report`, { responseType: 'blob' });
-    const url = URL.createObjectURL(r.data);
-    const a = document.createElement('a');
-    a.href = url; a.download = `due-diligence-${deal.name}.pdf`; a.click();
-    URL.revokeObjectURL(url);
-  } catch (e) { setErr('Could not generate the report'); }
+    try {
+      const r = await api.get(`/deals/${id}/report`, { responseType: 'blob' });
+      const url = URL.createObjectURL(r.data);
+      const a = document.createElement('a');
+      a.href = url; a.download = `due-diligence-${deal.name}.pdf`; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { setErr('Could not generate the report'); }
   };
   const remove = async () => {
     if (!window.confirm('Delete this deal with all its documents, checklist and liabilities?')) return;
     try { await api.delete(`/deals/${id}`); nav('/deals'); } catch (e) { setErr(errMsg(e)); }
+  };
+
+  const openTeam = () => {
+    setSel(deal.team.map((t) => t._id));
+    setTeamErr('');
+    setTeamOpen(true);
+    api.get('/auth/users').then((r) => setUsers(r.data)).catch((e) => setTeamErr(errMsg(e)));
+  };
+  const toggle = (uid) => setSel((s) => (s.includes(uid) ? s.filter((x) => x !== uid) : [...s, uid]));
+  const saveTeam = async () => {
+    const isAdmin = user.role === 'admin';
+    const isCreator = deal.createdBy?._id === myId;
+    const losesAccess = !isAdmin && !isCreator && !sel.includes(myId);
+    if (losesAccess && !window.confirm('You removed yourself from this deal. You will no longer be able to open it. Continue?')) return;
+    setSaving(true); setTeamErr('');
+    try {
+      const r = await api.put(`/deals/${id}/team`, { team: sel });
+      setDeal({ ...deal, team: r.data.team });
+      setTeamOpen(false);
+      if (losesAccess) nav('/deals');
+    } catch (e) { setTeamErr(errMsg(e)); }
+    finally { setSaving(false); }
   };
 
   if (err && !deal) return <ErrorText msg={err} />;
@@ -61,7 +91,11 @@ export default function DealDetail() {
         <div><span>Deal value</span><b>{fmtMoney(deal.dealValue)}</b></div>
         <div><span>Deadline</span><b>{fmtDate(deal.deadline)}</b></div>
         <div><span>Created by</span><b>{deal.createdBy?.name}</b></div>
-        <div><span>Team</span><b>{deal.team.length ? deal.team.map((t) => t.name).join(', ') : 'No members yet'}</b></div>
+        <div>
+          <span>Team</span>
+          <b>{deal.team.length ? deal.team.map((t) => t.name).join(', ') : 'No members yet'}</b>
+          {canEdit && <button className="btn" onClick={openTeam}>Edit team</button>}
+        </div>
       </div>
       {deal.description && <p className="desc">{deal.description}</p>}
 
@@ -74,6 +108,23 @@ export default function DealDetail() {
       {tab === 'checklist' && <ChecklistTab dealId={id} canEdit={canEdit} />}
       {tab === 'liabilities' && <LiabilitiesTab dealId={id} canEdit={canEdit} />}
       {tab === 'activity' && <ActivityTable url={`/audit/deal/${id}`} />}
+
+      {teamOpen && (
+        <Modal title="Edit team" onClose={() => setTeamOpen(false)}>
+          <div className="form">
+            <div style={{ maxHeight: 280, overflowY: 'auto' }}>
+              {users.map((u) => (
+                <label key={u._id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0' }}>
+                  <input type="checkbox" style={{ width: 'auto' }} checked={sel.includes(u._id)} onChange={() => toggle(u._id)} />
+                  {u.name} ({u.email})
+                </label>
+              ))}
+            </div>
+            <ErrorText msg={teamErr} />
+            <button className="btn primary" onClick={saveTeam} disabled={saving}>{saving ? 'Saving…' : 'Save team'}</button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

@@ -73,3 +73,32 @@ exports.deleteDeal = async (req, res, next) => {
     res.json({ message: 'Deal deleted' });
   } catch (err) { next(err); }
 };
+exports.updateTeam = async (req, res, next) => {
+  try {
+    const { team } = req.body;
+    if (!Array.isArray(team)) {
+      return res.status(400).json({ message: 'team must be an array of user ids' });
+    }
+
+    const deal = req.deal; // dealAccess ne already load kiya hai
+    const before = (deal.team || []).map(String);
+    const after = [...new Set(team.map(String))];
+
+    deal.team = after;
+    await deal.save();
+
+    // sirf naye add hue logo ko notification (khud ko nahi)
+    const added = after.filter(
+      (id) => !before.includes(id) && id !== String(req.user._id)
+    );
+    if (added.length) {
+      await notify(added, {
+        type: 'assignment',
+        message: `${req.user.name} added you to the deal "${deal.name}"`,
+        link: `/deals/${deal._id}`,
+      });
+    }
+
+    res.json(await Deal.findById(deal._id).populate('team', 'name email role'));
+  } catch (err) { next(err); }
+};

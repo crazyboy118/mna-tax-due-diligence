@@ -27,7 +27,7 @@ router.route('/:id')
   .put(authorize('admin', 'lead_analyst'), dealAccess, deal.updateDeal)
   .delete(authorize('admin'), dealAccess, deal.deleteDeal);
    router.get('/:dealId/report', dealAccess, report.dealReport);
-   
+   router.put('/:id/team', authorize('admin', 'lead_analyst'), dealAccess, deal.updateTeam);
 // Documents
 router.route('/:dealId/documents')
   .get(dealAccess, docs.list)
