@@ -9,6 +9,7 @@ import DealDetail from './pages/DealDetail';
 import OnboardingRequests from './pages/OnboardingRequests';
 import Users from './pages/Users';
 import AuditLog from './pages/AuditLog';
+import InstallApp from './components/InstallApp';
 
 function Protected({ children }) {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ function Protected({ children }) {
 
 export default function App() {
   return (
+   <>
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
@@ -30,5 +32,7 @@ export default function App() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <InstallApp floating />
+  </>
   );
 }

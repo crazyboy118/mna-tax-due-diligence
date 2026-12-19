@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal } from './ui';
 
-// Browser ka install event module load pe hi pakad lete hain, taaki login ke baad bhi na chhute
+// Chrome/Edge/Android ka install event module load pe hi pakad lete hain
 let deferred = null;
 const subs = new Set();
 if (typeof window !== 'undefined') {
@@ -16,13 +16,16 @@ if (typeof window !== 'undefined') {
   });
 }
 
+const ua = () => navigator.userAgent;
 const isStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const isIOS = () =>
-  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  /iphone|ipad|ipod/i.test(ua()) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad
+const isMacSafari = () =>
+  !isIOS() && /^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(ua());
 
-export default function InstallApp() {
+export default function InstallApp({ floating = false }) {
   const [, force] = useState(0);
   const [help, setHelp] = useState(false);
 
@@ -32,9 +35,10 @@ export default function InstallApp() {
     return () => subs.delete(f);
   }, []);
 
-  if (isStandalone()) return null; // app already installed and open as app
+  if (isStandalone()) return null; // already opened as an installed app
   const ios = isIOS();
-  if (!deferred && !ios) return null; // browser does not support install
+  const macSafari = isMacSafari();
+  if (!deferred && !ios && !macSafari) return null; // browser cannot install
 
   const install = async () => {
     if (deferred) {
@@ -43,21 +47,34 @@ export default function InstallApp() {
       deferred = null;
       force((n) => n + 1);
     } else {
-      setHelp(true); // iPhone: manual steps
+      setHelp(true); // Safari: manual steps
     }
   };
 
   return (
     <>
-      <button className="btn primary install-btn" onClick={install}>Install App</button>
+      <button
+        className={floating ? 'btn primary install-float' : 'btn primary install-btn install-side'}
+        onClick={install}
+      >
+        Install App
+      </button>
       {help && (
-        <Modal title="Install on iPhone" onClose={() => setHelp(false)}>
-          <ol style={{ lineHeight: 1.8, paddingLeft: 20 }}>
-            <li>Open this site in <b>Safari</b></li>
-            <li>Tap the <b>Share</b> button</li>
-            <li>Choose <b>Add to Home Screen</b></li>
-            <li>Tap <b>Add</b></li>
-          </ol>
+        <Modal title={ios ? 'Install on iPhone or iPad' : 'Install on Mac'} onClose={() => setHelp(false)}>
+          {ios ? (
+            <ol style={{ lineHeight: 1.8, paddingLeft: 20 }}>
+              <li>Open this site in <b>Safari</b></li>
+              <li>Tap the <b>Share</b> button (square with an arrow)</li>
+              <li>Scroll down and tap <b>Add to Home Screen</b></li>
+              <li>Tap <b>Add</b></li>
+            </ol>
+          ) : (
+            <ol style={{ lineHeight: 1.8, paddingLeft: 20 }}>
+              <li>In the Safari menu bar, click <b>File</b></li>
+              <li>Choose <b>Add to Dock</b></li>
+              <li>Click <b>Add</b></li>
+            </ol>
+          )}
         </Modal>
       )}
     </>
