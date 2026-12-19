@@ -86,3 +86,4 @@ th { font-size: 13px; color: var(--muted); font-weight: 500; } tr:last-child td 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .brand { text-decoration: none; }
 .brand:hover { text-decoration: none; opacity: .85; }
+.install-btn { width: 100%; margin: 8px 0; }

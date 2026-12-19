@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { ROLE_LABEL } from './ui';
 import NotificationBell from './NotificationBell';
+import InstallApp from './InstallApp';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -17,6 +18,7 @@ export default function Layout() {
           {user.role === 'admin' && <NavLink to="/users">Users</NavLink>}
           {user.role === 'admin' && <NavLink to="/audit">Audit</NavLink>}
         </nav>
+        <InstallApp />
         <NotificationBell />
         <div className="me">
           <b>{user.name}</b>
