@@ -25,6 +25,10 @@ const isIOS = () =>
 const isMacSafari = () =>
   !isIOS() && /^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(ua());
 
+const DARK = '#1b2a3a';
+const TEAL = '#2f7a78';
+const hl = { color: TEAL };
+
 export default function InstallApp({ floating = false }) {
   const [, force] = useState(0);
   const [help, setHelp] = useState(false);
@@ -60,22 +64,26 @@ export default function InstallApp({ floating = false }) {
         Install App
       </button>
       {help && (
-        <Modal title={ios ? 'Install on iPhone or iPad' : 'Install on Mac'} onClose={() => setHelp(false)}>
-          {ios ? (
-            <ol style={{ lineHeight: 1.8, paddingLeft: 20 }}>
-              <li>Open this site in <b>Safari</b></li>
-              <li>Tap the <b>Share</b> button (square with an arrow)</li>
-              <li>Scroll down and tap <b>Add to Home Screen</b></li>
-              <li>Tap <b>Add</b></li>
+        <div style={{ color: DARK }}>
+          <Modal title={ios ? 'Install on iPhone or iPad' : 'Install on Mac'} onClose={() => setHelp(false)}>
+            <ol style={{ lineHeight: 2, paddingLeft: 22, fontSize: 18, fontWeight: 600, color: DARK }}>
+              {ios ? (
+                <>
+                  <li>Open this site in <b style={hl}>Safari</b></li>
+                  <li>Tap the <b style={hl}>Share</b> button (square with an arrow)</li>
+                  <li>Scroll down and tap <b style={hl}>Add to Home Screen</b></li>
+                  <li>Tap <b style={hl}>Add</b></li>
+                </>
+              ) : (
+                <>
+                  <li>In the Safari menu bar, click <b style={hl}>File</b></li>
+                  <li>Choose <b style={hl}>Add to Dock</b></li>
+                  <li>Click <b style={hl}>Add</b></li>
+                </>
+              )}
             </ol>
-          ) : (
-            <ol style={{ lineHeight: 1.8, paddingLeft: 20 }}>
-              <li>In the Safari menu bar, click <b>File</b></li>
-              <li>Choose <b>Add to Dock</b></li>
-              <li>Click <b>Add</b></li>
-            </ol>
-          )}
-        </Modal>
+          </Modal>
+        </div>
       )}
     </>
   );
