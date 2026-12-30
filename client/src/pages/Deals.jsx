@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
 import { Badge, Modal, ErrorText, fmtMoney, fmtDate } from '../components/ui';
+import { track } from '../analytics';
 
 const STATUSES = ['Initiated', 'In Review', 'On Hold', 'Completed'];
 const blank = { name: '', targetCompany: '', buyerCompany: '', dealValue: '', deadline: '', description: '', team: [] };
@@ -32,6 +33,7 @@ export default function Deals() {
     e.preventDefault(); setErr('');
     try {
       const r = await api.post('/deals', { ...f, dealValue: Number(f.dealValue) || 0, deadline: f.deadline || undefined });
+      track('deal_created');
       nav(`/deals/${r.data._id}`);
     } catch (ex) { setErr(errMsg(ex)); }
   };

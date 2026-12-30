@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
 import './landing.css';
+import { track } from '../analytics';
 
 const ROLES = ['Buyer / Acquirer', 'Tax advisor', 'Law firm', 'PE / VC fund', 'Other'];
 const VOLUMES = ['1-2 deals a year', '3-10 deals a year', '10+ deals a year'];
@@ -30,7 +31,7 @@ export default function Landing() {
   const toggle = (a) => setF({ ...f, taxAreas: f.taxAreas.includes(a) ? f.taxAreas.filter((x) => x !== a) : [...f.taxAreas, a] });
   const submit = async (e) => {
     e.preventDefault(); setState('sending'); setErr('');
-    try { await api.post('/onboarding', f); setState('done'); setF(blank); }
+    try { await api.post('/onboarding', f); track('generate_lead', { form: 'onboarding' }); setState('done'); setF(blank); }
     catch (ex) { setErr(errMsg(ex)); setState('idle'); }
   };
 

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import { errMsg } from '../api';
 import { ErrorText } from '../components/ui';
+import { track } from '../analytics';
 
 export default function Login() {
   const { user, login, register } = useAuth();
@@ -19,6 +20,7 @@ export default function Login() {
     setBusy(true); setErr('');
     try {
       mode === 'login' ? await login(f.email, f.password) : await register(f.name, f.email, f.password);
+      track(mode === 'login' ? 'login' : 'sign_up', { method: 'email' });
       nav('/dashboard');
     } catch (ex) { setErr(errMsg(ex)); } finally { setBusy(false); }
   };
