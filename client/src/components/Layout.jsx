@@ -3,6 +3,7 @@ import { useAuth } from '../AuthContext';
 import { ROLE_LABEL } from './ui';
 import NotificationBell from './NotificationBell';
 import InstallApp from './InstallApp';
+import FeedbackButton from './FeedbackButton';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -20,6 +21,7 @@ export default function Layout() {
         </nav>
         <InstallApp />
         <NotificationBell />
+        <FeedbackButton />
         <div className="me">
           <b>{user.name}</b>
           <span>{ROLE_LABEL[user.role]}</span>
