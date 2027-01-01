@@ -10,6 +10,7 @@ import OnboardingRequests from './pages/OnboardingRequests';
 import Users from './pages/Users';
 import AuditLog from './pages/AuditLog';
 import InstallApp from './components/InstallApp';
+import AdminAnalytics from './pages/AdminAnalytics';
 
 function Protected({ children }) {
   const { user } = useAuth();
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="onboarding" element={<OnboardingRequests />} />
         <Route path="users" element={<Users />} />
         <Route path="audit" element={<AuditLog />} />
+        <Route path="analytics" element={<AdminAnalytics />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

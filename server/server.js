@@ -33,6 +33,7 @@ app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/onboarding', require('./routes/onboarding'));
 app.use('/api/audit', require('./routes/audit'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/admin-stats', require('./routes/adminStats'));
 app.use('/api/feedback', require('./routes/feedback'));
 app.use(notFound);
 app.use(errorHandler);

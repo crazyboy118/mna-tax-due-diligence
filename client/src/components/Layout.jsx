@@ -18,6 +18,7 @@ export default function Layout() {
           {user.role === 'admin' && <NavLink to="/onboarding">Onboarding</NavLink>}
           {user.role === 'admin' && <NavLink to="/users">Users</NavLink>}
           {user.role === 'admin' && <NavLink to="/audit">Audit</NavLink>}
+          {user.role === 'admin' && <NavLink to="/analytics">Analytics</NavLink>}
         </nav>
         <InstallApp />
         <NotificationBell />
