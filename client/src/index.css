@@ -98,3 +98,21 @@ th { font-size: 13px; color: var(--muted); font-weight: 500; } tr:last-child td 
 }
 @media (min-width: 769px) { .install-float { display: none; } }
 @media (max-width: 768px) { .install-side { display: none; } }
+.feedback-trigger {
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px 16px;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.feedback-trigger:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.4);
+}

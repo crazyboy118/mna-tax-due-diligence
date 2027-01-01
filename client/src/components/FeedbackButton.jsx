@@ -34,7 +34,7 @@ export default function FeedbackButton() {
 
   return (
     <>
-      <button className="btn" onClick={() => setOpen(true)}>Send feedback</button>
+      <button className="btn feedback-trigger" onClick={() => setOpen(true)}>Send feedback</button>
       {open && (
         <div style={{ color: '#1b2a3a' }}>
           <Modal title="Send feedback" onClose={close}>
