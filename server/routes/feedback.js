@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const Feedback = require('../models/feedback');
+const Feedback = require('../models/Feedback');
 const { protect, authorize } = require('../middleware/auth');
 
 const CATEGORIES = ['General', 'Bug', 'Feature request', 'Other'];
