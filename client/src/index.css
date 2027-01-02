@@ -107,7 +107,7 @@ th { font-size: 13px; color: var(--muted); font-weight: 500; } tr:last-child td 
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 10px;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 300;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
