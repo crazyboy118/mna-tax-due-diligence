@@ -4,9 +4,12 @@ const cors = require('cors');
 const morgan = require('morgan');
 const connectDB = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/error');
+const crudRouter = require('./utils/crud');
+const { Faq, Testimonial, Client } = require('./models/Content');
 
 connectDB();
 const app = express();
+app.set('trust proxy', 1);
 
 const allowedOrigins = (process.env.CLIENT_URL || '')
   .split(',')
@@ -33,6 +36,11 @@ app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/onboarding', require('./routes/onboarding'));
 app.use('/api/audit', require('./routes/audit'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/faqs', crudRouter(Faq, ['question', 'answer', 'category', 'order', 'published']));
+app.use('/api/testimonials', crudRouter(Testimonial, ['name', 'roleCompany', 'quote', 'rating', 'imageUrl', 'order', 'published']));
+app.use('/api/clients', crudRouter(Client, ['name', 'type', 'logoUrl', 'website', 'order', 'published']));
+app.use('/api/site', require('./routes/site'));
+app.use('/api/contact', require('./routes/contact'));
 app.use('/api/admin-stats', require('./routes/adminStats'));
 app.use('/api/feedback', require('./routes/feedback'));
 app.use(notFound);
